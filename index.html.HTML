@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulse — Corrida &amp; Social</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --card: #15151e;
+      --card-2: #1e1e2b;
+      --primary: #7c3aed;
+      --primary-light: #a855f7;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #2a2a3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 84px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    header {
+      padding: 18px 20px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(11, 11, 15, 0.92);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      box-shadow: 0 0 12px var(--primary-light);
+    }
+
+    .badge-status {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    main {
+      padding: 18px;
+      flex: 1;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #2e1065 0%, #15151e 100%);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.28);
+      padding: 12px 8px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; }
+    .btn-accent { background: var(--accent); color: #042f2e; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* GPS Tracker */
+    .gps-timer {
+      font-size: 2.8rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0;
+      letter-spacing: 1px;
+    }
+
+    .gps-status {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .route-canvas {
+      width: 100%;
+      height: 150px;
+      background: #0f0f16;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Tabs internas (Social) */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sub-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-light);
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child { border-bottom: none; }
+
+    .rank-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--card-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-right: 10px;
+      color: var(--primary-light);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+    }
+
+    /* Galeria de Fotos */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .photo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      padding: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(21, 21, 30, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 12px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-light);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    /* Modal de Confirmação */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .modal h3 { margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>PULSE</span>
+      </div>
+      <span class="badge-status" id="headerGpsStatus">GPS Pronto</span>
+    </header>
+
+    <main>
+      <!-- TELA 1: INÍCIO -->
+      <section id="screen-home" class="screen active">
+        <div class="card hero-card">
+          <div style="font-size: 0.85rem; color: #c4b5fd; font-weight: 600;">Resumo Geral</div>
+          <div style="font-size: 1.5rem; font-weight: 800; margin-top: 4px;">Pronto para correr?</div>
+          <div class="grid-3">
+            <div class="stat-box">
+              <div class="stat-val" id="homeTotalKm">0.00</div>
+              <div class="stat-lbl">Km Totais</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="homeTotalRuns">0</div>
+              <div class="stat-lbl">Corridas</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="homeBestPace">--:--</div>
+              <div class="stat-lbl">Melhor Pace</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top: 14px;" onclick="switchScreen('run')">
+            ▶ Iniciar Corrida com GPS
+          </button>
+        </div>
+
+        <h2>Últimas Atividades</h2>
+        <div id="homeRecentList" class="card">
+          <p style="color: var(--muted); font-size: 0.88rem;">Nenhuma corrida registrada ainda.</p>
+        </div>
+      </section>
+
+      <!-- TELA 2: CORRIDA GPS -->
+      <section id="screen-run" class="screen">
+        <div class="card">
+          <div class="gps-status" id="gpsText">Aguardando início do treino...</div>
+          <div class="gps-timer" id="runTimer">00:00:00</div>
+
+          <canvas id="routeCanvas" class="route-canvas" width="400" height="150"></canvas>
+
+          <div class="grid-3">
+            <div class="stat-box">
+              <div class="stat-val" id="runDistance">0.00</div>
+              <div class="stat-lbl">Distância (km)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="runPace">00:00</div>
+              <div class="stat-lbl">Pace (/km)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="runCalories">0</div>
+              <div class="stat-lbl">Calorias</div>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <span>🔊 Alerta de voz e vibração a cada 1 km</span>
+            <input type="checkbox" id="voiceAlertToggle" checked style="width: 18px; height: 18px; accent-color: var(--primary);" />
+          </div>
+
+          <div class="btn-row" id="runControlsIdle">
+            <button class="btn btn-primary" onclick="startRun(false)">Iniciar GPS Real</button>
+            <button class="btn btn-outline" onclick="startRun(true)">Simular</button>
+          </div>
+
+          <div class="btn-row" id="runControlsActive" style="display: none;">
+            <button class="btn btn-outline" id="pauseBtn" onclick="togglePauseRun()">Pausar</button>
+            <button class="btn btn-danger" onclick="openFinishModal()">Finalizar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 3: EVOLUÇÃO -->
+      <section id="screen-progress" class="screen">
+        <h2>Sua Evolução</h2>
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <span>Meta Mensal (50 km)</span>
+            <strong id="goalLabel">0.0 / 50 km</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="goalBar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <h2>Histórico Completo</h2>
+        <div id="historyList" class="card">
+          <p style="color: var(--muted); font-size: 0.88rem;">Suas corridas salvas aparecerão aqui.</p>
+        </div>
+      </section>
+
+      <!-- TELA 4: SOCIAL -->
+      <section id="screen-social" class="screen">
+        <h2>Comunidade Pulse</h2>
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="switchSocialTab('ranking', this)">Ranking</button>
+          <button class="sub-tab" onclick="switchSocialTab('challenges', this)">Desafios</button>
+          <button class="sub-tab" onclick="switchSocialTab('events', this)">Eventos</button>
+        </div>
+
+        <div id="social-ranking" class="card">
+          <div class="list-item">
+            <div><span class="rank-badge">1</span><strong>Mariana Costa</strong></div>
+            <span>68.4 km</span>
+          </div>
+          <div class="list-item">
+            <div><span class="rank-badge">2</span><strong>Lucas Almeida</strong></div>
+            <span>54.1 km</span>
+          </div>
+          <div class="list-item">
+            <div><span class="rank-badge">3</span><strong>Você (Pulse Runner)</strong></div>
+            <span id="userRankKm" style="color: var(--accent); font-weight: 700;">0.0 km</span>
+          </div>
+          <div class="list-item">
+            <div><span class="rank-badge">4</span><strong>Rafael Souza</strong></div>
+            <span>19.8 km</span>
+          </div>
+        </div>
+
+        <div id="social-challenges" style="display: none;">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between;">
+              <strong>Desafio 10K da Semana</strong>
+              <span style="color: var(--accent); font-size: 0.82rem;">Ativo</span>
+            </div>
+            <p style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">Complete 10 km somados nesta semana.</p>
+            <div class="progress-bar">
+              <div class="progress-fill" id="challengeBar" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display: flex; justify-content: space-between;">
+              <strong>Madrugador Pulse</strong>
+              <span style="color: var(--warning); font-size: 0.82rem;">+200 XP</span>
+            </div>
+            <p style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">Finalize 3 treinos antes das 08:00.</p>
+          </div>
+        </div>
+
+        <div id="social-events" style="display: none;">
+          <div class="card">
+            <strong>Corrida Noturna Pulse 5K</strong>
+            <p style="color: var(--muted); font-size: 0.82rem; margin: 4px 0 10px;">Sábado • 19:30 • Parque Central</p>
+            <button class="btn btn-outline" onclick="toggleEventJoin(this)">Participar</button>
+          </div>
+          <div class="card">
+            <strong>Longão de Domingo 15K</strong>
+            <p style="color: var(--muted); font-size: 0.82rem; margin: 4px 0 10px;">Domingo • 06:30 • Orla</p>
+            <button class="btn btn-outline" onclick="toggleEventJoin(this)">Participar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 5: FOTOS -->
+      <section id="screen-photos" class="screen">
+        <h2>Mural de Fotos</h2>
+        <div class="card">
+          <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 12px;">
+            Registre momentos dos seus treinos direto no armazenamento local do dispositivo.
+          </p>
+          <label class="btn btn-primary" style="cursor: pointer;">
+            📷 Adicionar Foto do Treino
+            <input type="file" accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)" />
+          </label>
+        </div>
+        <div class="photo-grid" id="photoGrid"></div>
+      </section>
+    </main>
+
+    <!-- NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="home" onclick="switchScreen('home')">
+        <span class="nav-icon">🏠</span>
+        <span>Início</span>
+      </button>
+      <button class="nav-btn" data-target="progress" onclick="switchScreen('progress')">
+        <span class="nav-icon">📈</span>
+        <span>Evolução</span>
+      </button>
+      <button class="nav-btn" data-target="run" onclick="switchScreen('run')">
+        <span class="nav-icon">⚡</span>
+        <span>Correr</span>
+      </button>
+      <button class="nav-btn" data-target="social" onclick="switchScreen('social')">
+        <span class="nav-icon">🏆</span>
+        <span>Social</span>
+      </button>
+      <button class="nav-btn" data-target="photos" onclick="switchScreen('photos')">
+        <span class="nav-icon">📸</span>
+        <span>Fotos</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO AO FINALIZAR -->
+  <div class="modal-backdrop" id="finishModal">
+    <div class="modal">
+      <h3>Finalizar Corrida?</h3>
+      <p id="modalSummary">Deseja encerrar e salvar este treino no seu histórico?</p>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeFinishModal()">Continuar</button>
+        <button class="btn btn-accent" onclick="confirmFinishRun()">Salvar Treino</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_RUNS = "pulse_runs_v1";
+    const STORAGE_PHOTOS = "pulse_photos_v1";
+
+    let runs = JSON.parse(localStorage.getItem(STORAGE_RUNS) || "[]");
+    let photos = JSON.parse(localStorage.getItem(STORAGE_PHOTOS) || "[]");
+
+    let isRunning = false;
+    let isPaused = false;
+    let isSimulated = false;
+    let secondsElapsed = 0;
+    let distanceKm = 0;
+    let lastAlertKm = 0;
+    let timerInterval = null;
+    let simInterval = null;
+    let watchId = null;
+    let routeCoords = [];
+
+    function switchScreen(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + name).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === name);
+      });
+      renderAll();
+    }
+
+    function switchSocialTab(tabName, btn) {
+      document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      ["ranking", "challenges", "events"].forEach(id => {
+        document.getElementById("social-" + id).style.display = id === tabName ? "block" : "none";
+      });
+    }
+
+    function toggleEventJoin(btn) {
+      const joined = btn.classList.toggle("btn-accent");
+      btn.classList.toggle("btn-outline", !joined);
+      btn.textContent = joined ? "Inscrito ✓" : "Participar";
+    }
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function calcPace(sec, km) {
+      if (km < 0.05) return "00:00";
+      const paceSec = Math.round(sec / km);
+      const m = String(Math.floor(paceSec / 60)).padStart(2, "0");
+      const s = String(paceSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function triggerMilestoneAlert(kmCompleted) {
+      if (!document.getElementById("voiceAlertToggle").checked) return;
+      if ("vibrate" in navigator) {
+        navigator.vibrate([200, 100, 200]);
+      }
+      if ("speechSynthesis" in window) {
+        const pace = calcPace(secondsElapsed, distanceKm).replace(":", " minutos e ") + " segundos";
+        const msg = new SpeechSynthesisUtterance(
+          `Você completou ${kmCompleted} quilômetros. Ritmo médio de ${pace} por quilômetro.`
+        );
+        msg.lang = "pt-BR";
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    function startRun(simulate) {
+      isRunning = true;
+      isPaused = false;
+      isSimulated = simulate;
+      secondsElapsed = 0;
+      distanceKm = 0;
+      lastAlertKm = 0;
+      routeCoords = [];
+
+      document.getElementById("runControlsIdle").style.display = "none";
+      document.getElementById("runControlsActive").style.display = "flex";
+      document.getElementById("pauseBtn").textContent = "Pausar";
+
+      timerInterval = setInterval(() => {
+        if (!isPaused) {
+          secondsElapsed++;
+          updateRunUI();
+        }
+      }, 1000);
+
+      if (simulate) {
+        document.getElementById("gpsText").textContent = "Modo Simulação Ativo (GPS Virtual)";
+        document.getElementById("headerGpsStatus").textContent = "Simulando";
+        let lat = -7.025, lon = -45.345;
+        routeCoords.push({ lat, lon });
+        simInterval = setInterval(() => {
+          if (isPaused) return;
+          lat += (Math.random() - 0.35) * 0.00045;
+          lon += (Math.random() - 0.35) * 0.00045;
+          addCoordinate(lat, lon);
+        }, 1500);
+      } else {
+        if (!("geolocation" in navigator)) {
+          alert("Geolocalização não suportada neste navegador. Use o modo Simular.");
+          resetRunState();
+          return;
+        }
+        document.getElementById("gpsText").textContent = "Buscando sinal de satélite GPS...";
+        document.getElementById("headerGpsStatus").textContent = "GPS Ativo";
+        watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            if (isPaused) return;
+            document.getElementById("gpsText").textContent =
+              `GPS Conectado • Precisão: ${Math.round(pos.coords.accuracy)}m`;
+            addCoordinate(pos.coords.latitude, pos.coords.longitude);
+          },
+          (err) => {
+            document.getElementById("gpsText").textContent =
+              "Erro no GPS (" + err.message + "). Teste o modo Simular.";
+          },
+          { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+        );
+      }
+      updateRunUI();
+    }
+
+    function addCoordinate(lat, lon) {
+      if (routeCoords.length > 0) {
+        const prev = routeCoords[routeCoords.length - 1];
+        const delta = haversineKm(prev.lat, prev.lon, lat, lon);
+        if (delta > 0.002 && delta < 0.2) {
+          distanceKm += delta;
+        }
+      }
+      routeCoords.push({ lat, lon });
+
+      const currentWholeKm = Math.floor(distanceKm);
+      if (currentWholeKm > lastAlertKm) {
+        lastAlertKm = currentWholeKm;
+        triggerMilestoneAlert(currentWholeKm);
+      }
+      drawRoute();
+      updateRunUI();
+    }
+
+    function togglePauseRun() {
+      isPaused = !isPaused;
+      document.getElementById("pauseBtn").textContent = isPaused ? "Retomar" : "Pausar";
+      document.getElementById("gpsText").textContent = isPaused ? "Treino pausado" : "Treino em andamento...";
+    }
+
+    function openFinishModal() {
+      isPaused = true;
+      document.getElementById("modalSummary").textContent =
+        `Distância: ${distanceKm.toFixed(2)} km • Tempo: ${formatTime(secondsElapsed)}. Deseja salvar?`;
+      document.getElementById("finishModal").classList.add("open");
+    }
+
+    function closeFinishModal() {
+      isPaused = false;
+      document.getElementById("pauseBtn").textContent = "Pausar";
+      document.getElementById("finishModal").classList.remove("open");
+    }
+
+    function confirmFinishRun() {
+      closeFinishModal();
+      const newRun = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString("pt-BR"),
+        distance: Number(distanceKm.toFixed(2)),
+        duration: secondsElapsed,
+        pace: calcPace(secondsElapsed, distanceKm),
+        calories: Math.round(distanceKm * 62)
+      };
+      runs.unshift(newRun);
+      localStorage.setItem(STORAGE_RUNS, JSON.stringify(runs));
+      resetRunState();
+      switchScreen("progress");
+    }
+
+    function resetRunState() {
+      clearInterval(timerInterval);
+      clearInterval(simInterval);
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      isRunning = false;
+      isPaused = false;
+      secondsElapsed = 0;
+      distanceKm = 0;
+      routeCoords = [];
+      document.getElementById("runControlsIdle").style.display = "flex";
+      document.getElementById("runControlsActive").style.display = "none";
+      document.getElementById("gpsText").textContent = "Aguardando início do treino...";
+      document.getElementById("headerGpsStatus").textContent = "GPS Pronto";
+      updateRunUI();
+      drawRoute();
+    }
+
+    function updateRunUI() {
+      document.getElementById("runTimer").textContent = formatTime(secondsElapsed);
+      document.getElementById("runDistance").textContent = distanceKm.toFixed(2);
+      document.getElementById("runPace").textContent = calcPace(secondsElapsed, distanceKm);
+      document.getElementById("runCalories").textContent = Math.round(distanceKm * 62);
+    }
+
+    function drawRoute() {
+      const canvas = document.getElementById("routeCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (routeCoords.length < 2) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("O trajeto GPS será desenhado aqui em tempo real", canvas.width / 2, canvas.height / 2);
+        return;
+      }
+
+      const lats = routeCoords.map(c => c.lat);
+      const lons = routeCoords.map(c => c.lon);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+      const pad = 20;
+
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+
+      routeCoords.forEach((pt, idx) => {
+        const x = pad + ((pt.lon - minLon) / (maxLon - minLon || 0.0001)) * (canvas.width - pad * 2);
+        const y = canvas.height - pad - ((pt.lat - minLat) / (maxLat - minLat || 0.0001)) * (canvas.height - pad * 2);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        photos.unshift({
+          src: evt.target.result,
+          date: new Date().toLocaleDateString("pt-BR")
+        });
+        localStorage.setItem(STORAGE_PHOTOS, JSON.stringify(photos));
+        renderPhotos();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPhotos() {
+      const grid = document.getElementById("photoGrid");
+      if (photos.length === 0) {
+        grid.innerHTML = `<p style="color: var(--muted); font-size: 0.85rem; grid-column: 1/-1;">Nenhuma foto adicionada ainda.</p>`;
+        return;
+      }
+      grid.innerHTML = photos.map(p => `
+        <div class="photo-card">
+          <img src="${p.src}" alt="Foto treino" />
+          <div class="photo-caption">Treino • ${p.date}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      const totalKm = runs.reduce((acc, r) => acc + r.distance, 0);
+      document.getElementById("homeTotalKm").textContent = totalKm.toFixed(2);
+      document.getElementById("homeTotalRuns").textContent = runs.length;
+      document.getElementById("userRankKm").textContent = totalKm.toFixed(1) + " km";
+
+      const validPaces = runs.filter(r => r.distance >= 0.05).map(r => r.pace).sort();
+      document.getElementById("homeBestPace").textContent = validPaces[0] || "--:--";
+
+      const goalPct = Math.min(100, (totalKm / 50) * 100);
+      document.getElementById("goalLabel").textContent = `${totalKm.toFixed(1)} / 50 km`;
+      document.getElementById("goalBar").style.width = `${goalPct}%`;
+      document.getElementById("challengeBar").style.width = `${Math.min(100, (totalKm / 10) * 100)}%`;
+
+      const runRowHTML = (r) => `
+        <div class="list-item">
+          <div>
+            <strong>${r.distance.toFixed(2)} km</strong>
+            <div style="font-size: 0.78rem; color: var(--muted);">${r.date} • Tempo: ${formatTime(r.duration)}</div>
+          </div>
+          <div style="text-align: right;">
+            <span style="color: var(--accent); font-weight: 700;">${r.pace} /km</span>
+            <div style="font-size: 0.75rem; color: var(--muted);">${r.calories} kcal</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("homeRecentList").innerHTML = runs.length
+        ? runs.slice(0, 3).map(runRowHTML).join("")
+        : `<p style="color: var(--muted); font-size: 0.88rem;">Nenhuma corrida registrada ainda.</p>`;
+
+      document.getElementById("historyList").innerHTML = runs.length
+        ? runs.map(runRowHTML).join("")
+        : `<p style="color: var(--muted); font-size: 0.88rem;">Suas corridas salvas aparecerão aqui.</p>`;
+
+      renderPhotos();
+      drawRoute();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
